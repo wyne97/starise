@@ -1,0 +1,82 @@
+---
+import '../styles/global.css';
+import { companies } from '../data/companies';
+
+interface Props {
+  title: string;
+  description: string;
+  activeCompany?: string;
+  canonicalDomain?: string;
+}
+
+const { title, description, activeCompany, canonicalDomain } = Astro.props;
+const canonical = new URL(Astro.url.pathname, canonicalDomain ? `https://${canonicalDomain}` : Astro.site);
+const contactHref = activeCompany ? '#contact' : '/#contact';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5faff" />
+    <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href="/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="STARISE" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="site-brand" href="/" aria-label="STARISE home" aria-current={activeCompany ? undefined : 'page'}>STARISE</a>
+        <nav class="primary-nav" aria-label="Primary">
+          <a href="/#about">Companies</a>
+          <a href="/#business">Business</a>
+        </nav>
+        <a class="header-contact" href={contactHref}>Contact</a>
+      </div>
+    </header>
+
+    <slot />
+
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <nav class="footer-nav" aria-label="Company profiles">
+          {companies.map((company) => (
+            <a href={`/${company.slug}/`} aria-current={activeCompany === company.slug ? 'page' : undefined}>
+              {company.region}
+            </a>
+          ))}
+        </nav>
+        <p>© {new Date().getFullYear()} STARISE</p>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<script>
+  const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+
+  if (motion.matches && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-revealed');
+          observer.unobserve(entry.target);
+        }
+      }
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('[data-reveal]').forEach((element) => observer.observe(element));
+  }
+</script>

@@ -1,0 +1,68 @@
+---
+import Layout from '../layouts/Layout.astro';
+import HongKongAbout from '../components/HongKongAbout.astro';
+import RegionFlag from '../components/RegionFlag.astro';
+import { companies } from '../data/companies';
+
+export function getStaticPaths() {
+  return companies.map((company) => ({ params: { company: company.slug }, props: { company } }));
+}
+
+const { company } = Astro.props;
+---
+
+<Layout
+  title={`${company.name} | STARISE`}
+  description={company.introduction}
+  activeCompany={company.slug}
+  canonicalDomain={company.domain}
+>
+  <main id="main" tabindex="-1">
+    <section class="profile-hero" aria-labelledby="company-title">
+      <div class="shell profile-hero-inner">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="/#about">Company profiles</a>
+        </nav>
+        <div class="profile-hero-copy">
+          <p class="eyebrow profile-region">
+            <RegionFlag region={company.slug} />
+            {company.region}
+          </p>
+          <h1 id="company-title">{company.name}</h1>
+          <p class="profile-intro">{company.introduction}</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="shell profile-body">
+      <section class="profile-details" aria-labelledby="details-title" data-reveal>
+        <h2 id="details-title">Company details</h2>
+        <dl class="profile-facts">
+          {company.facts.map(({ label, value }) => (
+            <div>
+              <dt>{label}</dt>
+              <dd class:list={{ mono: label === 'Texas file number' || label === 'WeChat' }}>
+                {label === 'Address' || label === 'Mailing address' ? <address>{value}</address> : value}
+              </dd>
+            </div>
+          ))}
+          <div>
+            <dt>Website</dt>
+            <dd class="mono"><a class="profile-link" href={`https://${company.domain}/`}>{company.domain}</a></dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="profile-contact" id="contact" tabindex="-1" aria-labelledby="contact-title" data-reveal>
+        <h2 id="contact-title">Business inquiries</h2>
+        <p class="profile-contact-copy">{company.inquiry}</p>
+        <div class="profile-contact-actions">
+          <a class="button button-accent" href={company.contactHref}>{company.contactLabel}</a>
+          <p class:list={['contact-detail', { mono: company.slug === 'hong-kong' }]}>{company.contactDetail}</p>
+        </div>
+      </section>
+    </div>
+
+    {company.slug === 'hong-kong' && <HongKongAbout />}
+  </main>
+</Layout>

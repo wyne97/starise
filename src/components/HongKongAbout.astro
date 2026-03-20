@@ -1,0 +1,29 @@
+---
+import { Headphones, ShieldCheck, Tags, Truck } from 'lucide-astro';
+
+const benefits = [
+  { icon: ShieldCheck, text: 'Strict quality inspection on all devices' },
+  { icon: Tags, text: 'Competitive wholesale pricing' },
+  { icon: Truck, text: 'Fast & reliable global shipping' },
+  { icon: Headphones, text: 'Responsive customer support' },
+];
+---
+
+<section class="hong-kong-about" id="about-us" aria-labelledby="about-us-title">
+  <div class="shell about-inner">
+    <div class="about-copy" data-reveal>
+      <p class="eyebrow">Hong Kong</p>
+      <h2 class="section-title" id="about-us-title">About Us</h2>
+      <p>Starise Trading Company Limited is a professional A/B mobile phones wholesale supplier based in Hong Kong. We are committed to providing high-quality refurbished and used mobile phones to global buyers and resellers.</p>
+      <p>With a stable supply chain and strict quality control, we ensure every shipment meets your expectations. Our team is dedicated to building long-term, mutually beneficial partnerships with clients worldwide.</p>
+    </div>
+    <ul class="about-benefits" role="list" data-reveal>
+      {benefits.map(({ icon: Icon, text }) => (
+        <li>
+          <Icon size={20} stroke-width={1.75} aria-hidden="true" focusable="false" />
+          <span>{text}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

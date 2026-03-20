@@ -1,0 +1,75 @@
+---
+interface Props {
+  region: 'hong-kong' | 'united-states';
+  class?: string;
+}
+
+const { region, class: className } = Astro.props;
+const flagHeight = 1000;
+const cantonWidth = 760;
+const stripeHeight = flagHeight / 13;
+const cantonHeight = stripeHeight * 7;
+const starOuterRadius = 30.8;
+const starInnerRadius = starOuterRadius * 0.381966;
+
+// Executive Order 10834 specifies 50 stars in staggered rows of six and five.
+function starPath(centerX: number, centerY: number) {
+  const points = Array.from({ length: 10 }, (_, point) => {
+    const angle = (point * Math.PI) / 5 - Math.PI / 2;
+    const radius = point % 2 === 0 ? starOuterRadius : starInnerRadius;
+    const x = Math.round(centerX + Math.cos(angle) * radius);
+    const y = Math.round(centerY + Math.sin(angle) * radius);
+
+    return `${point === 0 ? 'M' : 'L'}${x} ${y}`;
+  });
+
+  return points.join(' ') + 'Z';
+}
+
+const stars = region === 'united-states'
+  ? Array.from({ length: 9 }, (_, row) => {
+      const isLongRow = row % 2 === 0;
+      const centerY = ((row + 1) / 10) * cantonHeight;
+
+      return Array.from({ length: isLongRow ? 6 : 5 }, (_, column) => {
+        const centerX = ((2 * column + (isLongRow ? 1 : 2)) / 12) * cantonWidth;
+        return starPath(centerX, centerY);
+      }).join(' ');
+    }).join(' ')
+  : '';
+---
+
+{region === 'hong-kong' ? (
+  <svg class:list={['region-flag', className]} viewBox="0 0 300 200" width="24" height="16" aria-hidden="true" focusable="false">
+    <!-- The bauhinia paths are transcribed from the Hong Kong Protocol Division's published flag artwork. -->
+    <rect width="300" height="200" fill="#da242b" />
+    <path fill="#fff" d="
+      M146.87 101.49 C111.57 86.57 127.22 40.60 160.97 42.92 C154.14 46.43 153.15 52.97 157.05 59.04 C161.42 65.83 156.65 76.76 150.75 79.41 C141.05 83.78 139.11 95.42 146.87 101.49 Z
+      M146.87 101.49 C121.77 130.44 82.89 101.36 95.52 69.97 C96.75 77.55 102.67 80.52 109.64 78.68 C117.45 76.63 126.37 84.54 127.07 90.98 C128.23 101.55 138.70 107.00 146.87 101.49 Z
+      M146.87 101.49 C166.65 134.30 126.98 162.29 101.03 140.58 C108.62 141.76 113.26 137.04 113.68 129.84 C114.14 121.78 124.42 115.74 130.75 117.06 C141.17 119.24 149.58 110.96 146.87 101.49 Z
+      M146.87 101.49 C184.19 92.81 198.55 139.19 169.89 157.16 C173.35 150.31 170.30 144.43 163.58 141.82 C156.05 138.89 153.49 127.24 156.70 121.63 C161.98 112.39 156.71 101.83 146.87 101.49 Z
+      M146.87 101.49 C150.15 63.31 198.70 63.99 206.93 96.80 C201.48 91.39 194.95 92.47 190.38 98.06 C185.27 104.31 173.41 103.15 169.06 98.36 C161.91 90.48 150.24 92.23 146.87 101.49 Z
+    " />
+    <path fill="#da242b" d="
+      M144.96 68.29 L142.97 71.41 L142.25 67.79 L138.68 66.86 L141.90 65.05 L141.68 61.37 L144.39 63.88 L147.83 62.52 L146.28 65.88 L148.63 68.73 L144.96 68.29 Z
+      M114.71 93.05 L117.06 95.90 L113.39 95.46 L111.40 98.58 L110.68 94.95 L107.11 94.03 L110.33 92.22 L110.10 88.54 L112.82 91.04 L116.26 89.69 L114.71 93.05 Z
+      M128.90 129.46 L132.34 128.11 L130.79 131.47 L133.14 134.32 L129.47 133.88 L127.49 137.00 L126.77 133.37 L123.19 132.45 L126.41 130.64 L126.19 126.96 L128.90 129.46 Z
+      M167.92 127.22 L167.70 123.53 L170.41 126.04 L173.85 124.69 L172.30 128.04 L174.65 130.89 L170.98 130.46 L169.00 133.57 L168.27 129.95 L164.70 129.02 L167.92 127.22 Z
+      M177.85 89.42 L174.27 88.49 L177.49 86.68 L177.27 83.00 L179.98 85.50 L183.42 84.15 L181.87 87.51 L184.22 90.36 L180.55 89.92 L178.57 93.04 L177.85 89.42 Z
+      M147.07 101.10 C142.80 98.91 139.36 94.34 137.86 88.88 C136.14 82.62 137.13 75.90 140.57 70.43 L139.83 69.96 C136.26 75.64 135.23 82.62 137.02 89.12 C138.60 94.89 142.12 99.54 146.67 101.88 L147.07 101.10 Z
+      M146.56 101.18 C143.16 104.56 137.75 106.42 132.10 106.16 C125.61 105.86 119.52 102.84 115.38 97.88 L114.71 98.44 C119.00 103.59 125.33 106.72 132.06 107.03 C138.04 107.31 143.55 105.40 147.18 101.80 L146.56 101.18 Z
+      M146.48 101.68 C148.64 105.97 148.74 111.68 146.75 116.98 C144.46 123.05 139.70 127.92 133.71 130.32 L134.03 131.13 C140.26 128.64 145.19 123.59 147.56 117.29 C149.68 111.68 149.57 105.85 147.26 101.29 L146.48 101.68 Z
+      M146.93 101.92 C151.68 101.18 157.14 102.85 161.56 106.39 C166.63 110.44 169.79 116.47 170.22 122.91 L171.09 122.85 C170.64 116.16 167.37 109.92 162.11 105.71 C157.43 101.97 151.85 100.27 146.80 101.06 L146.93 101.92 Z
+      M147.30 101.56 C148.06 96.82 151.34 92.14 156.07 89.03 C161.49 85.46 168.20 84.32 174.46 85.90 L174.67 85.05 C168.17 83.41 161.22 84.59 155.59 88.30 C150.59 91.59 147.25 96.37 146.44 101.42 L147.30 101.56 Z
+    " />
+  </svg>
+) : (
+  <svg class:list={['region-flag', className]} viewBox="0 0 1900 1000" width="30.4" height="16" aria-hidden="true" focusable="false">
+    <rect width="1900" height={flagHeight} fill="#b31942" />
+    {Array.from({ length: 6 }, (_, stripe) => (
+      <rect y={(2 * stripe + 1) * stripeHeight} width="1900" height={stripeHeight} fill="#fff" />
+    ))}
+    <rect width={cantonWidth} height={cantonHeight} fill="#0a3161" />
+    <path d={stars} fill="#fff" />
+  </svg>
+)}
